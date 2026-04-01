@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="text-center fw-bold mb-4" style="color:#ff6a00;">📊 Dashboard</h2>
+
+    <div class="col-md-4">
+    <div class="card p-3 text-center" style="background: rgba(30,30,30,0.85); border:1px solid rgba(255,106,0,0.2); border-radius:15px;">
+        <h5 class="fw-bold text-warning">Items Sold</h5>
+        <p class="display-6">{{ sold_items|length }}</p>
+
+        {% if sold_items %}
+        <div class="mt-3">
+            {% for item in sold_items %}
+            <div class="card mb-3" style="background: rgba(20,20,20,0.85); border-radius:10px; border:1px solid #ff6a00;">
+                {% if item.image %}
+                <img src="{{ item.image.url }}" class="card-img-top" style="height:150px; object-fit:cover; border-top-left-radius:10px; border-top-right-radius:10px;">
+                {% endif %}
+                <div class="card-body text-start">
+                    <h6 class="fw-bold text-light">{{ item.title }}</h6>
+                    <p class="mb-1 text-muted">💰 Sold for: ₹{{ item.highest_bid.amount }}</p>
+                    <p class="mb-0 text-success">👤 Buyer: {{ item.highest_bid.user.username }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">No items sold yet.</p>
+        {% endif %}
+    </div>
+</div>
+        <div class="col-md-4">
+    <div class="card p-3 text-center" style="background: rgba(30,30,30,0.85); border:1px solid rgba(255,106,0,0.2); border-radius:15px;">
+        <h5 class="fw-bold text-success">Items Won</h5>
+        <p class="display-6">{{ won_items|length }}</p>
+        {% if won_items %}
+        <ul class="list-unstyled mt-2">
+            {% for item in won_items %}
+            <li>🏆 {{ item.title }} - ₹{{ item.highest_bid.amount }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">No items won yet.</p>
+        {% endif %}
+    </div>
+</div>
+        <div class="col-md-4">
+            <div class="card p-3 text-center" style="background: rgba(30,30,30,0.85); border:1px solid rgba(255,106,0,0.2); border-radius:15px;">
+                <h5 class="fw-bold text-warning">Total Earned</h5>
+                <p class="display-6">₹{{ total_earned }}</p>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="text-center fw-bold mb-4" style="color:#ff6a00;">📝 My Active Auctions</h3>
+    <div class="row">
+
+        {% for item in active_items %}
+        <div class="col-md-4 mb-4">
+            <div class="card auction-card shadow-lg" style="background: rgba(30,30,30,0.85); border:1px solid rgba(255,106,0,0.2); border-radius:15px;">
+
+                {% if item.image %}
+                <img src="{{ item.image.url }}" class="w-100" style="height:200px; object-fit:cover; border-top-left-radius:15px; border-top-right-radius:15px;">
+                {% else %}
+                <img src="https://via.placeholder.com/300" class="w-100" style="height:200px; object-fit:cover; border-top-left-radius:15px; border-top-right-radius:15px;">
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="fw-bold">{{ item.title }}</h5>
+                    <p class="text-muted">{{ item.description|truncatewords:10 }}</p>
+                    <div class="fw-bold mb-2" style="color:#ff6a00;">₹{{ item.starting_price }}</div>
+
+                    <div class="mt-auto pt-3">
+                        <a href="{% url 'item_detail' item.id %}" class="btn w-100" style="background: linear-gradient(45deg,#ff6a00,#ff8c00); color:#fff; font-weight:500;">
+                            View Item
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-light">You have no active auctions.</p>
+        {% endfor %}
+    </div>
+
+    <h3 class="text-center fw-bold mb-4" style="color:#ff6a00;">🏆 Won Auctions</h3>
+    <div class="row">
+        {% for item in won_items %}
+        <div class="col-md-4 mb-4">
+            <div class="card auction-card shadow-lg" style="background: rgba(30,30,30,0.85); border:1px solid rgba(255,106,0,0.2); border-radius:15px;">
+
+                {% if item.image %}
+                <img src="{{ item.image.url }}" class="w-100" style="height:200px; object-fit:cover; border-top-left-radius:15px; border-top-right-radius:15px;">
+                {% else %}
+                <img src="https://via.placeholder.com/300" class="w-100" style="height:200px; object-fit:cover; border-top-left-radius:15px; border-top-right-radius:15px;">
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="fw-bold">{{ item.title }}</h5>
+                    <p class="text-muted">{{ item.description|truncatewords:10 }}</p>
+                    <div class="fw-bold mb-2" style="color:#ff6a00;">
+                        Won for ₹{{ item.highest_bid.amount }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-light">You have not won any auctions yet.</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

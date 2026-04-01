@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height:80vh;">
+
+    <div class="card shadow-lg p-4" style="width: 400px; border-radius: 15px; background: rgba(30,30,30,0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255,106,0,0.2);">
+
+        <h3 class="text-center mb-4" style="color:#ff6a00;">📝 Register</h3>
+
+        <!-- ERROR MESSAGES -->
+        {% if form.errors %}
+        <div class="alert alert-danger text-center">
+            {{ form.errors }}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- USERNAME -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Enter username" required style="background:#1e1e1e; color:#fff; border:1px solid #ff6a00; border-radius:10px; padding:10px;">
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Password</label>
+                <div class="input-group">
+                    <input type="password" name="password1" id="password1" class="form-control" placeholder="Enter password" required style="background:#1e1e1e; color:#fff; border:1px solid #ff6a00; border-radius:10px; padding:10px;">
+                    <button type="button" class="btn btn-outline-light" onclick="togglePassword('password1')" style="border-color:#ff6a00; color:#ff6a00;">👁</button>
+                </div>
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Confirm Password</label>
+                <div class="input-group">
+                    <input type="password" name="password2" id="password2" class="form-control" placeholder="Confirm password" required style="background:#1e1e1e; color:#fff; border:1px solid #ff6a00; border-radius:10px; padding:10px;">
+                    <button type="button" class="btn btn-outline-light" onclick="togglePassword('password2')" style="border-color:#ff6a00; color:#ff6a00;">👁</button>
+                </div>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="d-grid mb-2">
+                <button type="submit" class="btn" style="background: linear-gradient(45deg, #ff6a00, #ff8c00); color:#fff; font-weight:500; border-radius:10px;">
+                    Register
+                </button>
+            </div>
+
+        </form>
+
+        <!-- LOGIN LINK -->
+        <p class="text-center mt-3 mb-0" style="color:#fff;">
+            Already have an account?
+            <a href="{% url 'login' %}" style="color:#ff6a00;">Login</a>
+        </p>
+
+    </div>
+
+</div>
+
+<!-- PASSWORD TOGGLE -->
+<script>
+function togglePassword(id) {
+    var field = document.getElementById(id);
+    field.type = field.type === "password" ? "text" : "password";
+}
+</script>
+
+{% endblock %}

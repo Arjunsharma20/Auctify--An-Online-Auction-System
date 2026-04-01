@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+
+            <div class="card shadow-lg p-5 mx-auto" style="border-radius: 18px; backdrop-filter: blur(12px);">
+                
+                <h3 class="text-center mb-4 fw-bold" style="color:#ff6a00;">✏️ Edit Item</h3>
+
+                <!-- Current Image -->
+                {% if item.image %}
+                <div class="text-center mb-4">
+                    <img src="{{ item.image.url }}" class="img-fluid rounded" style="max-height: 200px;">
+                </div>
+                {% endif %}
+
+                <!-- Non-field Errors -->
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Title</label>
+                        {{ form.title|add_class:"form-control" }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small mt-1">{{ form.title.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        {{ form.description|add_class:"form-control" }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Starting Price -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Starting Price</label>
+                        {{ form.starting_price|add_class:"form-control" }}
+                        {% if form.starting_price.errors %}
+                            <div class="text-danger small mt-1">{{ form.starting_price.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Auction End Time -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Auction End Time</label>
+                        {{ form.end_time|add_class:"form-control" }}
+                        {% if form.end_time.errors %}
+                            <div class="text-danger small mt-1">{{ form.end_time.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Image -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Update Image</label>
+                        {{ form.image|add_class:"form-control" }}
+                        {% if form.image.errors %}
+                            <div class="text-danger small mt-1">{{ form.image.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-warning w-100 fw-semibold">
+                            Update Item
+                        </button>
+                        <a href="{% url 'item_detail' item.id %}" class="btn btn-secondary w-100 fw-semibold">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

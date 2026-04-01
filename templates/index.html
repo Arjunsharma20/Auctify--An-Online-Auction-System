@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+.section-title {
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 30px;
+    color: #fff;
+}
+.section-title span {
+    color: #ff6a00;
+}
+
+/* CARD DESIGN */
+.auction-card {
+    background: rgba(30,30,30,0.85);
+    backdrop-filter: blur(12px);
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255,106,0,0.2);
+    transition: 0.3s;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.auction-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 0 25px rgba(255,106,0,0.5);
+}
+
+/* IMAGE */
+.auction-img {
+    height: 200px;
+    object-fit: cover;
+}
+
+/* PRICE */
+.price {
+    color: #ff6a00;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* TIMER */
+.timer-text {
+    font-size: 13px;
+    color: #ff4d4d;
+}
+
+/* WINNER BOX */
+.winner-box {
+    background: rgba(0,30,0,0.5);
+    border: 1px solid #00c853;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    color: #fff;
+}
+
+/* NO BID */
+.no-bid {
+    background: rgba(50,50,50,0.5);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    color: #fff;
+}
+
+/* YOU WON */
+.you-won {
+    background: rgba(51,37,0,0.6);
+    border: 1px solid #ff6a00;
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+    font-size: 14px;
+    color: #fff;
+}
+</style>
+
+<div class="container mt-4">
+
+<h2 class="section-title">🔥 <span>Live</span> Auctions</h2>
+
+<div class="row">
+
+{% for item in items %}
+
+<div class="col-md-4 mb-4 d-flex">
+
+<div class="auction-card w-100">
+
+    <!-- IMAGE -->
+    {% if item.image %}
+    <img src="{{ item.image.url }}" class="w-100 auction-img">
+    {% else %}
+    <img src="https://via.placeholder.com/300" class="w-100 auction-img">
+    {% endif %}
+
+    <div class="p-3 d-flex flex-column flex-grow-1">
+
+        <h5 class="fw-bold text-white">{{ item.title }}</h5>
+
+        <p class="text-muted">
+            {{ item.description|truncatewords:10 }}
+        </p>
+
+        <div class="price mb-2">
+            ₹{{ item.starting_price }}
+        </div>
+
+        <!-- ⏳ TIMER -->
+        <div class="timer-text mb-2">
+            ⏳ Ends in:
+            <span class="timer" data-time="{{ item.end_time|date:'c' }}"></span>
+        </div>
+
+        <!-- 🏆 WINNER -->
+        {% if item.is_expired %}
+            
+            {% if item.winner %}
+                <div class="winner-box">
+                    🏆 Winner: <strong>{{ item.winner.user.username }}</strong><br>
+                    💰 ₹{{ item.winner.amount }}
+                </div>
+
+                {% if item.winner.user == user %}
+                    <div class="you-won mt-2">
+                        🎉 You won this auction!
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <div class="no-bid">
+                    No bids placed
+                </div>
+            {% endif %}
+
+        {% endif %}
+
+        <!-- BUTTON -->
+        <div class="mt-auto pt-3">
+
+            {% if item.is_expired %}
+                <button class="btn btn-secondary w-100" disabled>
+                    ⏳ Auction Ended
+                </button>
+
+            {% else %}
+                {% if user.is_authenticated %}
+                    <a href="{% url 'item_detail' item.id %}" class="btn btn-primary w-100">
+                        View Item
+                    </a>
+                {% else %}
+                    <button class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#loginModal">
+                        🔒 Login to View
+                    </button>
+                {% endif %}
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+{% empty %}
+<p class="text-center text-white">No auction items available.</p>
+{% endfor %}
+
+</div>
+
+</div>
+
+<!-- ⏳ TIMER SCRIPT (UNCHANGED LOGIC) -->
+<script>
+document.querySelectorAll('.timer').forEach(function(el) {
+
+    var endTime = new Date(el.getAttribute('data-time')).getTime();
+
+    function updateTimer() {
+        var now = new Date().getTime();
+        var distance = endTime - now;
+
+        if (distance <= 0) {
+            el.innerHTML = "Ended";
+
+            let card = el.closest('.auction-card');
+            let btn = card.querySelector('a, button');
+
+            if (btn) {
+                btn.innerHTML = "⏳ Auction Ended";
+                btn.classList.remove('btn-primary', 'btn-warning');
+                btn.classList.add('btn-secondary');
+                btn.disabled = true;
+                btn.style.pointerEvents = "none";
+            }
+
+            card.style.opacity = "0.6";
+            return;
+        }
+
+        var hours = Math.floor(distance / (1000 * 60 * 60));
+        var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        el.innerHTML = hours + "h " + minutes + "m " + seconds + "s";
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="card shadow p-5 mx-auto" style="max-width: 600px; backdrop-filter: blur(12px);">
+        <h2 class="mb-4 text-center fw-bold" style="color: #ff6a00;">➕ Add Auction Item</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Display non-field errors -->
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <!-- Title -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Title</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <div class="text-danger small mt-1">{{ form.title.errors }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Description</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Starting Price -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Starting Price</label>
+                {{ form.starting_price }}
+                {% if form.starting_price.errors %}
+                    <div class="text-danger small mt-1">{{ form.starting_price.errors }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Auction End Time -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Auction End Time</label>
+                {{ form.end_time }}
+                {% if form.end_time.errors %}
+                    <div class="text-danger small mt-1">{{ form.end_time.errors }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Image -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Upload Image</label>
+                {{ form.image }}
+                {% if form.image.errors %}
+                    <div class="text-danger small mt-1">{{ form.image.errors }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary px-5 py-2 fw-semibold">
+                    Add Item
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

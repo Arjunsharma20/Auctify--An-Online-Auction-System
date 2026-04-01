@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+/* MAIN DETAIL CARD */
+.detail-box {
+    background: rgba(30,30,30,0.85);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 25px;
+    border: 1px solid rgba(255,106,0,0.2);
+}
+
+/* ITEM IMAGE */
+.item-img {
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    border-radius: 15px;
+    transition: 0.3s;
+}
+
+.item-img:hover {
+    transform: scale(1.03);
+}
+
+/* PRICE */
+.price {
+    color: #ff6a00;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+/* LIVE BADGE */
+.live-badge {
+    background: #ff6a00;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+/* TIMER */
+.timer-box {
+    background: rgba(18,18,18,0.9);
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid #ff6a00;
+}
+
+.timer {
+    font-size: 20px;
+    color: #ff4d4d;
+    font-weight: bold;
+}
+
+/* BID FORM */
+.bid-box {
+    background: rgba(18,18,18,0.9);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid #ff6a00;
+    box-shadow: 0 0 15px rgba(255,106,0,0.2);
+    margin-top: 15px;
+}
+
+.bid-box input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 10px;
+    background: #1e1e1e;
+    color: #fff;
+}
+
+/* BID BUTTON */
+.btn-bid {
+    background: linear-gradient(45deg, #ff6a00, #ff8c00);
+    border: none;
+    font-weight: bold;
+}
+
+/* BID HISTORY */
+.bid-history {
+    background: rgba(18,18,18,0.9);
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.bid-item {
+    border-bottom: 1px solid #333;
+    padding: 5px 0;
+}
+
+/* WINNER BOX */
+.winner-box {
+    background: rgba(0,42,29,0.8);
+    border: 1px solid #00c853;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    margin-top: 15px;
+    color: #fff;
+}
+
+/* YOU WON */
+.you-won {
+    background: rgba(51,37,0,0.7);
+    border: 1px solid #ff6a00;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    margin-top: 10px;
+    color: #fff;
+}
+</style>
+
+<div class="container mt-5">
+
+<div class="row">
+
+<!-- IMAGE -->
+<div class="col-md-6 mb-3">
+    {% if item.image %}
+    <img src="{{ item.image.url }}" class="item-img shadow">
+    {% else %}
+    <img src="https://via.placeholder.com/400" class="item-img">
+    {% endif %}
+</div>
+
+<!-- DETAILS -->
+<div class="col-md-6">
+
+<div class="detail-box shadow">
+
+    <h2 class="fw-bold">{{ item.title }}
+        {% if not item.is_expired %}
+        <span class="live-badge ms-2">LIVE</span>
+        {% endif %}
+    </h2>
+
+    <p class="text-muted">{{ item.description }}</p>
+
+    <!-- PRICE -->
+    {% if highest_bid %}
+        <div class="price">₹{{ highest_bid.amount }}</div>
+    {% else %}
+        <div class="price">₹{{ item.starting_price }}</div>
+    {% endif %}
+
+    <!-- TIMER -->
+    <div class="timer-box mt-3">
+        ⏳ Ends in:
+        <div class="timer" id="timer" data-time="{{ item.end_time|date:'c' }}"></div>
+    </div>
+
+    <!-- ALERTS -->
+    {% if error %}
+        <div class="alert alert-danger mt-3 text-center">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+        <div class="alert alert-success mt-3 text-center">{{ success }}</div>
+    {% endif %}
+
+    <!-- ENDED -->
+    {% if not form %}
+
+        <div class="winner-box">
+            ⏳ Auction Ended <br><br>
+
+            {% if highest_bid %}
+                🏆 Winner: <strong>{{ highest_bid.user.username }}</strong><br>
+                💰 ₹{{ highest_bid.amount }}
+            {% else %}
+                No bids placed
+            {% endif %}
+        </div>
+
+        {% if highest_bid.user == user %}
+        <div class="you-won">
+            🎉 You won this auction!
+        </div>
+        {% endif %}
+
+    {% else %}
+
+    <!-- BID FORM -->
+    <div class="bid-box">
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.amount }}
+
+            <button type="submit" class="btn btn-bid w-100">
+                🚀 Place Bid
+            </button>
+        </form>
+
+    </div>
+
+    {% endif %}
+
+    <!-- BID HISTORY -->
+    <div class="bid-history mt-3">
+        <h6>📊 Bid History</h6>
+
+        {% for bid in item.bids.all|slice:":5" %}
+            <div class="bid-item">
+                {{ bid.user.username }} - ₹{{ bid.amount }}
+            </div>
+        {% empty %}
+            <p>No bids yet</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- TIMER SCRIPT -->
+<script>
+var endTime = new Date(document.getElementById("timer").getAttribute("data-time")).getTime();
+
+function updateTimer() {
+    var now = new Date().getTime();
+    var distance = endTime - now;
+
+    if (distance <= 0) {
+        document.getElementById("timer").innerHTML = "Ended";
+        location.reload();
+        return;
+    }
+
+    var h = Math.floor(distance / (1000 * 60 * 60));
+    var m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    var s = Math.floor((distance % (1000 * 60)) / 1000);
+
+    document.getElementById("timer").innerHTML = h + "h " + m + "m " + s + "s";
+}
+
+updateTimer();
+setInterval(updateTimer, 1000);
+</script>
+
+{% endblock %}
