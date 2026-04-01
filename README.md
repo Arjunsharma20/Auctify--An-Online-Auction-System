@@ -1,7 +1,7 @@
 <p align="center">
   <table align="center">
     <tr>
-      <td><img src="static/images/download.png" alt="Auctify Logo" width="120"/></td>
+      <td><img src="https://github.com/Arjunsharma20/Auctify--An-Online-Auction-System/raw/main/download.png" alt="Auctify Logo" width="200"/></td>
       <td><h1>Auctify - An Online Auction System</h1></td>
     </tr>
   </table>
